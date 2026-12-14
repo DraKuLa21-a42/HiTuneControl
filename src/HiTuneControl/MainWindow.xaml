@@ -1,0 +1,322 @@
+<Window x:Class="HiTuneControl.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HiTune Control" Width="404" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Foreground="{StaticResource Fg}" UseLayoutRounding="True"
+        Deactivated="Window_Deactivated" KeyDown="Window_KeyDown" PreviewKeyDown="Window_PreviewKeyDown" SizeChanged="Window_SizeChanged">
+
+    <Grid x:Name="Root" Margin="14" RenderTransformOrigin="0.5,1">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="RootShift" Y="0"/>
+        </Grid.RenderTransform>
+
+        <!-- shadow layer (kept separate so text isn't rendered through the effect) -->
+        <Border CornerRadius="12" Background="{StaticResource WindowBg}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="3" Opacity="0.55" Color="Black"/>
+            </Border.Effect>
+        </Border>
+
+        <Border CornerRadius="12" Background="{StaticResource WindowBg}"
+                BorderBrush="{StaticResource Stroke}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===================================================== header -->
+                <Grid Margin="16,14,10,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource Accent}">
+                        <TextBlock Text="&#xE7F6;" Style="{StaticResource Icon}" FontSize="18"
+                                   Foreground="{StaticResource AccentFg}" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="DeviceTitle" Text="UGREEN HiTune H6 Pro" FontSize="15" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{StaticResource FgDim}"
+                                     VerticalAlignment="Center" Margin="0,1,6,0"/>
+                            <TextBlock x:Name="StatusText" Text="Пошук…" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="Оновити" Click="Refresh_Click"/>
+                        <Button Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Сховати" Click="Hide_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Padding="0,0,2,0">
+                    <StackPanel Margin="12,2,12,12">
+
+                        <!-- ============================================= not connected -->
+                        <Border x:Name="OfflineCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="OfflineTitle" Text="Навушники не підключені" Style="{StaticResource CardTitle}"/>
+                                <TextBlock x:Name="OfflineText" Margin="0,4,0,0" Style="{StaticResource Caption}"
+                                           Text="Дістаньте навушники з кейса й переконайтеся, що вони підключені до цього комп'ютера. Програма під'єднається автоматично."/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel x:Name="Controls">
+
+                            <!-- ========================================= battery -->
+                            <Border Style="{StaticResource Card}">
+                                <UniformGrid Columns="3">
+                                    <StackPanel Margin="2,0,10,0">
+                                        <TextBlock Text="Лівий" Style="{StaticResource Caption}"/>
+                                        <TextBlock x:Name="BatL" Text="—" Style="{StaticResource Big}"/>
+                                        <ProgressBar x:Name="BarL" Style="{StaticResource Bar}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="6,0">
+                                        <TextBlock Text="Правий" Style="{StaticResource Caption}"/>
+                                        <TextBlock x:Name="BatR" Text="—" Style="{StaticResource Big}"/>
+                                        <ProgressBar x:Name="BarR" Style="{StaticResource Bar}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="10,0,2,0">
+                                        <TextBlock Text="Кейс" Style="{StaticResource Caption}"/>
+                                        <TextBlock x:Name="BatC" Text="—" Style="{StaticResource Big}"/>
+                                        <ProgressBar x:Name="BarC" Style="{StaticResource Bar}"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+
+                            <!-- ========================================= noise control -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Керування шумом" Style="{StaticResource CardTitle}"/>
+                                    <UniformGrid Columns="3" Margin="-5,10,-5,0">
+                                        <RadioButton x:Name="AncOff" GroupName="anc" Tag="0" Style="{StaticResource Segment}" Click="Anc_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE74F;" Style="{StaticResource Icon}" Margin="0,0,0,5"/>
+                                                <TextBlock Text="Вимкнено" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="AncOn" GroupName="anc" Tag="1" Style="{StaticResource Segment}" Click="Anc_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE7F6;" Style="{StaticResource Icon}" Margin="0,0,0,5"/>
+                                                <TextBlock Text="Шумозаглушення" HorizontalAlignment="Center" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="AncTrans" GroupName="anc" Tag="2" Style="{StaticResource Segment}" Click="Anc_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE720;" Style="{StaticResource Icon}" Margin="0,0,0,5"/>
+                                                <TextBlock Text="Прозорість" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </UniformGrid>
+
+                                    <StackPanel x:Name="AncLevelPanel" Margin="0,12,0,0">
+                                        <TextBlock Text="Рівень шумозаглушення" Style="{StaticResource Caption}"/>
+                                        <UniformGrid Columns="4" Margin="-3,4,-3,0">
+                                            <RadioButton x:Name="LvlDeep" GroupName="lvl" Tag="10" Content="Глибоке" Style="{StaticResource Chip}" Click="Level_Click"/>
+                                            <RadioButton x:Name="LvlMed" GroupName="lvl" Tag="11" Content="Середнє" Style="{StaticResource Chip}" Click="Level_Click"/>
+                                            <RadioButton x:Name="LvlLight" GroupName="lvl" Tag="12" Content="Легке" Style="{StaticResource Chip}" Click="Level_Click"/>
+                                            <RadioButton x:Name="LvlAuto" GroupName="lvl" Tag="13" Content="Адаптивне" Style="{StaticResource Chip}" Click="Level_Click"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================= EQ -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Еквалайзер" Style="{StaticResource CardTitle}"/>
+                                    <UniformGrid x:Name="EqGrid" Columns="4" Margin="-3,8,-3,0">
+                                        <RadioButton GroupName="eq" Tag="0" Content="Стандарт" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="6" Content="Бас+" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="7" Content="Високі+" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="3" Content="Поп" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="5" Content="Рок" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="1" Content="Джаз" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="2" Content="Електро" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                        <RadioButton GroupName="eq" Tag="4" Content="Класика" Style="{StaticResource Chip}" Click="Eq_Click"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================= switches -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="GameSw" Style="{StaticResource Switch}" Click="Switch_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="Ігровий режим" Style="{StaticResource Body}"/>
+                                            <TextBlock Text="Мінімальна затримка звуку" Style="{StaticResource Caption}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="SpatialSw" Style="{StaticResource Switch}" Click="Switch_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="Просторовий звук" Style="{StaticResource Body}"/>
+                                            <TextBlock Text="Об'ємне звучання" Style="{StaticResource Caption}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="LdacSw" Style="{StaticResource Switch}" Click="Switch_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="LDAC" Style="{StaticResource Body}"/>
+                                            <TextBlock Text="Високоякісний кодек для Android-телефонів" Style="{StaticResource Caption}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="DualSw" Style="{StaticResource Switch}" Click="Switch_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="Два пристрої одночасно" Style="{StaticResource Body}"/>
+                                            <TextBlock Text="Підключення до ноутбука й телефона разом" Style="{StaticResource Caption}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="170"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Датчик носіння" Style="{StaticResource Body}"/>
+                                            <TextBlock Text="Коли знімаєте навушник" Style="{StaticResource Caption}"/>
+                                        </StackPanel>
+                                        <ComboBox x:Name="WearCombo" Grid.Column="1" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code"
+                                                  SelectionChanged="Wear_Changed"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================= touch controls -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Керування дотиком" Style="{StaticResource CardTitle}"/>
+                                    <UniformGrid Columns="2" Margin="-3,10,-3,8">
+                                        <RadioButton x:Name="SideL" GroupName="side" Content="Лівий навушник" Style="{StaticResource Chip}"
+                                                     IsChecked="True" Click="Side_Click"/>
+                                        <RadioButton x:Name="SideR" GroupName="side" Content="Правий навушник" Style="{StaticResource Chip}"
+                                                     Click="Side_Click"/>
+                                    </UniformGrid>
+                                    <Grid x:Name="GestureGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="200"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="Один дотик" Style="{StaticResource Body}"/>
+                                        <TextBlock Grid.Row="1" Text="Подвійний дотик" Style="{StaticResource Body}"/>
+                                        <TextBlock Grid.Row="2" Text="Потрійний дотик" Style="{StaticResource Body}"/>
+                                        <TextBlock Grid.Row="3" Text="Утримання" Style="{StaticResource Body}"/>
+                                        <ComboBox x:Name="G0" Grid.Row="0" Grid.Column="1" Margin="0,3" Tag="0" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code" SelectionChanged="Gesture_Changed"/>
+                                        <ComboBox x:Name="G1" Grid.Row="1" Grid.Column="1" Margin="0,3" Tag="1" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code" SelectionChanged="Gesture_Changed"/>
+                                        <ComboBox x:Name="G2" Grid.Row="2" Grid.Column="1" Margin="0,3" Tag="2" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code" SelectionChanged="Gesture_Changed"/>
+                                        <ComboBox x:Name="G3" Grid.Row="3" Grid.Column="1" Margin="0,3" Tag="3" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code" SelectionChanged="Gesture_Changed"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================= voice prompts -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="170"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Голосові підказки" Style="{StaticResource Body}"/>
+                                        <ComboBox x:Name="PromptCombo" Grid.Column="1" Style="{StaticResource DarkCombo}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Code"
+                                                  SelectionChanged="Prompt_Changed"/>
+                                    </Grid>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="28"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Гучність" Style="{StaticResource Body}" Margin="0,0,14,0"/>
+                                        <Slider x:Name="VolSlider" Grid.Column="1" Minimum="0" Maximum="15"
+                                                Style="{StaticResource DarkSlider}" ValueChanged="Vol_Changed"/>
+                                        <TextBlock x:Name="VolText" Grid.Column="2" Text="—" Style="{StaticResource Caption}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================= find -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Пошук навушника" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock Margin="0,3,0,10" Style="{StaticResource Caption}"
+                                               Text="Навушник гучно пищатиме. Не вмикайте, коли він у вусі."/>
+                                    <UniformGrid Columns="2" Margin="-3,0">
+                                        <ToggleButton x:Name="FindL" Content="Лівий" Style="{StaticResource PillToggle}" Click="Find_Click"/>
+                                        <ToggleButton x:Name="FindR" Content="Правий" Style="{StaticResource PillToggle}" Click="Find_Click"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============================================= hotkeys -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Гарячі клавіші" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Margin="0,3,0,8" Style="{StaticResource Caption}"
+                                           Text="Працюють у будь-якій програмі. Клацніть поле й натисніть комбінацію; Backspace — прибрати, Esc — скасувати."/>
+                                <StackPanel x:Name="HotkeyList"/>
+                                <Border Style="{StaticResource Divider}"/>
+                                <CheckBox x:Name="OsdSw" Style="{StaticResource Switch}" Click="Osd_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="Сповіщення на екрані" Style="{StaticResource Body}"/>
+                                        <TextBlock Text="Показувати, що змінилося після натискання" Style="{StaticResource Caption}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ============================================= about / app -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="Прошивка" Style="{StaticResource Caption}" Margin="0,0,16,4"/>
+                                    <TextBlock Grid.Row="1" Text="Кодек" Style="{StaticResource Caption}" Margin="0,0,16,4"/>
+                                    <TextBlock Grid.Row="2" Text="Підключено до" Style="{StaticResource Caption}" Margin="0,0,16,0"/>
+                                    <TextBlock x:Name="FwText" Grid.Row="0" Grid.Column="1" Text="—" FontSize="12"/>
+                                    <TextBlock x:Name="CodecText" Grid.Row="1" Grid.Column="1" Text="—" FontSize="12"/>
+                                    <TextBlock x:Name="PhonesText" Grid.Row="2" Grid.Column="1" Text="—" FontSize="12" TextWrapping="Wrap"/>
+                                </Grid>
+                                <Border Style="{StaticResource Divider}"/>
+                                <CheckBox x:Name="AutoSw" Style="{StaticResource Switch}" Click="Autostart_Click">
+                                    <TextBlock Text="Запускати разом з Windows" Style="{StaticResource Body}"/>
+                                </CheckBox>
+                                <Button Content="Вийти з програми" Style="{StaticResource Pill}" Margin="-3,12,-3,0"
+                                        Click="Exit_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
