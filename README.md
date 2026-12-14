@@ -4,7 +4,7 @@
 
 *Unofficial Windows tray app for UGREEN HiTune H6 Pro earbuds: ANC, EQ, game mode, touch controls, global hotkeys. Not affiliated with UGREEN.*
 
-<!-- ![HiTune Control](docs/screenshot.png) -->
+![HiTune Control](docs/screenshot.png)
 
 ## Можливості
 
